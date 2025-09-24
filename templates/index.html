@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Calcolatore Delta-V</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .container {
+      background: #fff;
+      max-width: 420px;
+      margin: 40px auto;
+      padding: 32px 32px 24px 32px;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(30,60,114,0.18);
+    }
+    h2 {
+      text-align: center;
+      color: #1e3c72;
+      font-weight: 700;
+      margin-bottom: 24px;
+      letter-spacing: 1px;
+    }
+    .rockets {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .rocket-btn {
+      border: none;
+      background: none;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.18s;
+      padding: 0;
+    }
+    .rocket-btn img {
+      width: 80px;
+      height: 110px;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(30,60,114,0.08);
+      margin-bottom: 7px;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .rocket-btn:hover img {
+      box-shadow: 0 4px 16px rgba(30,60,114,0.18);
+      transform: scale(1.07);
+    }
+    .rocket-btn span {
+      display: block;
+      font-size: 1em;
+      color: #1e3c72;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      color: #2a5298;
+      font-size: 0.98em;
+      font-weight: 500;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 7px;
+      border-radius: 6px;
+      border: 1px solid #bcd;
+      font-size: 1em;
+      background: #f7faff;
+      transition: border-color 0.2s;
+    }
+    input[type="number"]:focus {
+      border-color: #2a5298;
+      outline: none;
+    }
+    input[type="submit"] {
+      background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 7px;
+      font-size: 1.08em;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 2px 8px rgba(30,60,114,0.10);
+      transition: background 0.2s;
+    }
+    input[type="submit"]:hover {
+      background: linear-gradient(90deg, #2a5298 0%, #1e3c72 100%);
+    }
+    h3 {
+      text-align: center;
+      color: #2a5298;
+      margin-top: 24px;
+      font-size: 1.25em;
+      font-weight: 700;
+    }
+    .result-error {
+      color: #d32f2f;
+      text-align: center;
+      margin-top: 18px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Calcola il Delta-V scegliendo un razzo</h2>
+    {% if selected is none %}
+      <form method="post">
+        <div class="rockets">
+          {% for rocket in rockets %}
+            <button class="rocket-btn" type="submit" name="select" value="{{ loop.index0 }}">
+              <img src="{{ url_for('static', filename=rocket.img) }}" alt="{{ rocket.name }}">
+              <span>{{ rocket.name }}</span>
+            </button>
+          {% endfor %}
+        </div>
+      </form>
+    {% else %}
+      <h3>{{ rockets[selected].name }}</h3>
+      <img src="{{ url_for('static', filename=rockets[selected].img) }}" alt="{{ rockets[selected].name }}" style="display:block;margin:0 auto 18px auto;width:120px;">
+      <form method="post">
+        <input type="hidden" name="rocket" value="{{ selected }}">
+        <div class="form-group">
+          <label>Massa iniziale [kg]:</label>
+          <input type="number" step="any" name="m0" required value="{{ rockets[selected].m0 }}">
+        </div>
+        <div class="form-group">
+          <label>Massa finale [kg]:</label>
+          <input type="number" step="any" name="mf" required value="{{ rockets[selected].mf }}">
+        </div>
+        <div class="form-group">
+          <label>Impulso specifico [s]:</label>
+          <input type="number" step="any" name="isp" required value="{{ rockets[selected].isp }}">
+        </div>
+        <div class="form-group">
+          <label>Payload [kg]:</label>
+          <input type="number" step="any" name="payload" required value="0">
+        </div>
+        <input type="submit" value="Calcola Delta-V">
+      </form>
+    {% endif %}
+    {% if result is not none %}
+      {% if result == "Errore nei dati inseriti." %}
+        <div class="result-error">{{ result }}</div>
+      {% else %}
+        <h3>Δv = {{ result }} km/s</h3>
+      {% endif %}
+    {% endif %}
+  </div>
+</body>
+</html>
