@@ -72,7 +72,7 @@
       font-size: 0.98em;
       font-weight: 500;
     }
-    input[type="number"] {
+    input[type="number"], select {
       width: 100%;
       padding: 7px;
       border-radius: 6px;
@@ -81,7 +81,7 @@
       background: #f7faff;
       transition: border-color 0.2s;
     }
-    input[type="number"]:focus {
+    input[type="number"]:focus, select:focus {
       border-color: #2a5298;
       outline: none;
     }
@@ -114,11 +114,17 @@
       margin-top: 18px;
       font-weight: 500;
     }
+    .result-success {
+      color: #1e3c72;
+      text-align: center;
+      margin-top: 10px;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h2>Calcola il Delta-V scegliendo un razzo</h2>
+    <h2>Calcola il Delta-V e la destinazione</h2>
     {% if selected is none %}
       <form method="post">
         <div class="rockets">
@@ -151,6 +157,14 @@
           <label>Payload [kg]:</label>
           <input type="number" step="any" name="payload" required value="0">
         </div>
+        <div class="form-group">
+          <label>Destinazione:</label>
+          <select name="destinazione" required>
+            {% for dest in destinazioni %}
+              <option value="{{ dest.delta_v }}">{{ dest.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
         <input type="submit" value="Calcola Delta-V">
       </form>
     {% endif %}
@@ -159,6 +173,9 @@
         <div class="result-error">{{ result }}</div>
       {% else %}
         <h3>Δv = {{ result }} km/s</h3>
+        {% if raggiunge %}
+          <div class="result-success">{{ raggiunge }}</div>
+        {% endif %}
       {% endif %}
     {% endif %}
   </div>
